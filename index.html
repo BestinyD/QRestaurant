@@ -699,7 +699,10 @@ html,body{touch-action:pan-x pan-y}
   <section class="card row3" id="shopsTable">
     <div class="card-h">
       <div><h2>รายชื่อร้าน Q ทั้งหมด</h2><p id="tblSub"></p></div>
-      <button class="btn btn-p sm adm" id="addBtn2" type="button"><svg class="i"><use href="#i-plus"/></svg>เพิ่มร้าน</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:none">
+        <button class="btn btn-o sm" id="exportBtn" type="button"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>รายงาน PDF</button>
+        <button class="btn btn-p sm adm" id="addBtn2" type="button"><svg class="i"><use href="#i-plus"/></svg>เพิ่มร้าน</button>
+      </div>
     </div>
     <div class="tbl-wrap">
       <table>
@@ -830,6 +833,7 @@ html,body{touch-action:pan-x pan-y}
 
 <!-- เมื่อเปิดผ่าน Apps Script ระบบจะใส่ URL ของ API ให้อัตโนมัติ -->
 <script>window.__API_URL__ = 'https://script.google.com/macros/s/AKfycby9xuHze9Ot-opKBLtb6Gr3KZioAt_p0KnGiUrlrHq7lgbE2zROw1OYQmBwIDUaqGZVDA/exec';</script>
+<script src="export-pdf.js"></script>
 <script>
 /* =====================================================================
    การเชื่อมต่อฐานข้อมูล
@@ -1244,6 +1248,19 @@ function renderTable(list){
   $('tblSub').textContent = `${list.length} ร้าน เรียงตามวันหมดอายุ` + (noXY ? ` (${noXY} ร้านยังไม่มีพิกัด)` : '');
 }
 const shopById = id => SHOPS.find(s=>s.id===id);
+/* รายงาน PDF: ชื่อร้าน อำเภอ สินค้า วันที่หมดอายุ (ตามตัวกรองที่เลือกอยู่) */
+$('exportBtn').onclick = async () => {
+  const list = SHOPS.filter(match), b = $('exportBtn');
+  if (!list.length) return toast('ยังไม่มีข้อมูลร้านให้ส่งออก', 'err');
+  b.disabled = true;
+  try {
+    const logo = (getComputedStyle(document.querySelector('.logo-img')).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1];
+    await exportPdf({file:'QRestaurant', title:'รายชื่อร้านอาหาร Q จังหวัดนครพนม', unit:'ร้าน', logo, filter:activeCat || '', note:'ที่มา: ระบบแผนที่ร้านอาหาร Q จังหวัดนครพนม',
+      rows:list.map(s => ({name:s.name, amp:s.amp ? AMP[s.amp].th : (s.ampName || '-'), items:[['สินค้า Q', s.products], ['ผ่านการรับรอง', s.certified]], date:s.certEnd}))});
+    toast(`สร้างรายงาน ${list.length} ร้านแล้ว`);
+  } catch (err){ toast('สร้างรายงานไม่สำเร็จ: ' + err.message, 'err'); }
+  b.disabled = false;
+};
 $('tbody').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]'); if (ed){ e.stopPropagation(); return openForm(shopById(ed.dataset.edit)); }
   const dl = e.target.closest('[data-del]'); if (dl){ e.stopPropagation(); return askDelete(shopById(dl.dataset.del)); }
