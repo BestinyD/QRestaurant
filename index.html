@@ -619,6 +619,7 @@ html,body{touch-action:pan-x pan-y}
   </div>
   <nav class="nav" id="nav">
     <h6>หลัก</h6>
+    <a href="https://bestinyd.github.io/MoacNPM/"><svg class="i"><use href="#i-home"/></svg><span class="grow">หน้าแรกกลุ่มยุทธศาสตร์</span></a>
     <a href="#top" class="on" data-go="map"><svg class="i"><use href="#i-map"/></svg><span class="grow">แผนที่ร้าน Q</span></a>
     <a href="#shopsTable" data-go="table"><svg class="i"><use href="#i-store"/></svg><span class="grow">รายชื่อร้านทั้งหมด</span><span class="cnt" id="navTotal">24</span></a>
     <h6>อำเภอ</h6>
@@ -647,7 +648,7 @@ html,body{touch-action:pan-x pan-y}
 </header>
 
 <main class="main">
-  <div class="crumb"><svg class="i"><use href="#i-home"/></svg><svg class="i sep"><use href="#i-chev"/></svg>ร้านอาหาร Q<svg class="i sep"><use href="#i-chev"/></svg><span id="crumbLast">จังหวัดนครพนม</span></div>
+  <div class="crumb"><a href="https://bestinyd.github.io/MoacNPM/" style="display:inline-flex;align-items:center;gap:5px;padding:8px 0;color:inherit"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</a><svg class="i sep"><use href="#i-chev"/></svg>ร้านอาหาร Q<svg class="i sep"><use href="#i-chev"/></svg><span id="crumbLast">จังหวัดนครพนม</span></div>
   <div class="pagehead">
     <h1>แผนที่ร้านอาหารวัตถุดิบปลอดภัยเลือกใช้สินค้า Q จังหวัดนครพนม</h1>
     <button class="btn btn-p sm adm" id="addBtn" type="button"><svg class="i"><use href="#i-plus"/></svg>เพิ่มร้าน</button>
@@ -2083,7 +2084,10 @@ function syncH(){ panel.style.height = isMobile() ? '' : svg.closest('.card').of
 applyVB();
 syncH();
 if (PIN) setAdmin(true);
-load().then(() => { if (mapMode === 'real') setMapMode('real'); });
+/* เปิดจากช่องค้นหารวม: #id=<รหัสร้าน> */
+function openHash(){ const m = location.hash.match(/^#id=(.+)$/); if (!m) return; let id = m[1]; try { id = decodeURIComponent(id); } catch(e){} const s = SHOPS.find(x => String(x.id) === id); if (s) openShop(s); }
+load().then(() => { if (mapMode === 'real') setMapMode('real'); openHash(); });
+addEventListener('hashchange', openHash);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(()=>{ if (current && !currentShop) vb = districtBox(current); applyVB(); spread(vb); show(view); syncH(); if (rmap) rmap.invalidateSize(); }, 120); });
 </script>
 </body>
